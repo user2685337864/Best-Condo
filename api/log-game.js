@@ -76,12 +76,12 @@ export default async function handler(req, res) {
   const cleanUsername = String(username || '').replace(/^@/, '').trim();
   const avatarUrl = await fetchGameThumbnail(userId, cleanUsername);
   const gameHeader = [
-    '<:announcement:1552114337668141176> **Jogo Acessado**',
+    '<:anncio:1577628560129265704> **Jogo Acessado**',
     '',
-    '<:bot:1552114339417297027> **Jogo:**',
+    '<:bot:1577628500918014062> **Jogo:**',
     `**${gameSlot}**${gameName ? ` — ${gameName}` : ''}`,
     '',
-    '<:member:1552114515682787411> **Usuário:**',
+    '<:user:1577628589376020531> **Usuário:**',
     cleanUsername ? `@${cleanUsername}` : 'N/A',
   ].join(String.fromCharCode(10));
   const gameSection = avatarUrl
