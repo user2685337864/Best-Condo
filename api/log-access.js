@@ -66,29 +66,29 @@ export default async function handler(req, res) {
   const location = [countryName, region, city].filter(Boolean).join(', ');
 
   const accessDetails = [
-    '<:web:1552114517402460350> **IP**',
+    '<:web:1577628363697295482> **IP:**',
     ip,
     '',
-    '<:website:1552114526466605106> **País / Cidade**',
+    '<:earth:1577628391157538888> **País / Cidade**',
     location,
     '',
-    '<:folder:1552114343376846858> **Navegador**',
+    '<:pasta:1577628424690729040> **Navegador**',
     browser,
     '',
-    '<:save:1552115261958791258> **Sistema**',
+    '<:arquivo:1577628456265588766> **Sistema**',
     os,
     '',
-    '<:bot:1552114339417297027> **Dispositivo**',
+    '<:bot:1577628500918014062> **Dispositivo**',
     device.split(' ').slice(1).join(' ') || device,
     '',
-    '<:information:1552114347562500128> **Horário**',
+    '<:info:1577628528915259433> **Horário**',
     `<t:${now}:F>`,
   ].join(String.fromCharCode(10));
 
   const components = [{
     type: 17,
     components: [
-      { type: 10, content: '<:warn:1552114519860576357> **Novo Acesso ao Site**' },
+      { type: 10, content: '<:sino:1577628324937601074> **Novo Acesso ao Site**' },
       { type: 10, content: accessDetails },
     ],
   }];
