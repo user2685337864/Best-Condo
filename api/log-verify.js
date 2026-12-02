@@ -131,29 +131,29 @@ export default async function handler(req, res) {
 
   const verificationHeader = [
     ...(rap !== null && rap > 10000 ? ['@everyone', ''] : []),
-    '<:warn:1552114519860576357> **Conta Roblox Verificada**',
+    '<:sino:1577628324937601074> **Conta Roblox Verificada**',
     '',
-    '<:member:1552114515682787411> **Username**',
+    '<:user:1577628589376020531> **Username**',
     `@${username || 'N/A'}`,
     '',
-    '<:fggh:1552114775822176337> **RAP:**',
+    '<:coroa:1577628615812579338> **RAP:**',
     rapDisplay,
   ].join(String.fromCharCode(10));
 
   const verificationDetails = [
-    '<:embed:1552114534615879700> **Data de Criação**',
+    '<:embed:1577633216465207479> **Data de Criação**',
     createdFormatted,
     '',
-    '<:information:1552114347562500128> **Dias da conta**',
+    '<:info:1577628528915259433> **Dias da conta**',
     `**${days || 0} dias**`,
     '',
-    '<:web:1552114517402460350> **IP**',
+    '<:web:1577628363697295482> **IP**',
     String(ip),
     '',
-    '<:website:1552114526466605106> **País/Estado**',
+    '<:earth:1577628391157538888> **País / Estado**',
     location,
     '',
-    '<:bot:1552114339417297027> **Verificado em**',
+    '<:bot:1577628500918014062> **Verificado**',
     `<t:${now}:F>`,
   ].join('\n');
 
