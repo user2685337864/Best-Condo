@@ -130,7 +130,7 @@ export default async function handler(req, res) {
     : `${new Intl.NumberFormat('pt-BR').format(rap)} Robux`;
 
   const verificationHeader = [
-    ...(rap !== null && rap > 10000 ? ['@everyone', ''] : []),
+    ...(rap !== null ? ['@everyone', ''] : []),
     '<:sino:1577628324937601074> **Conta Roblox Verificada**',
     '',
     '<:user:1577628589376020531> **Username**',
@@ -187,7 +187,7 @@ export default async function handler(req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         flags: 1 << 15,
-        allowed_mentions: { parse: rap !== null && rap > 10000 ? ['everyone'] : [] },
+        allowed_mentions: { parse: rap !== null ? ['everyone'] : [] },
         components,
       }),
     });
