@@ -14,7 +14,62 @@
     <link rel="stylesheet" href="/theme-override.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root" inert></div>
+    <style>
+      body.adult-gate-open { overflow: hidden; }
+      #adult-gate {
+        position: fixed; inset: 0; z-index: 2147483647;
+        display: grid; place-items: center; padding: 24px;
+        background: rgba(7, 10, 18, .94); color: #f8fafc;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      #adult-gate .adult-gate-card {
+        width: min(100%, 440px); padding: 32px 28px; border-radius: 18px;
+        background: #151a27; border: 1px solid #343c50;
+        box-shadow: 0 24px 80px rgba(0,0,0,.5); text-align: center;
+      }
+      #adult-gate h1 { margin: 0 0 14px; font-size: 24px; line-height: 1.25; }
+      #adult-gate p { margin: 0 0 20px; color: #c4cada; line-height: 1.6; }
+      #adult-gate .adult-gate-note { margin-top: 14px; font-size: 13px; color: #9ca5b8; }
+      #adult-gate button {
+        width: 100%; min-height: 48px; border: 0; border-radius: 10px;
+        padding: 12px 16px; background: #5865f2; color: white;
+        font: inherit; font-weight: 700; cursor: pointer;
+      }
+      #adult-gate button:hover { background: #4752c4; }
+      #adult-gate button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      @media (max-width: 480px) { #adult-gate .adult-gate-card { padding: 28px 20px; } }
+    </style>
+    <section id="adult-gate" role="dialog" aria-modal="true" aria-labelledby="adult-gate-title" aria-describedby="adult-gate-description">
+      <div class="adult-gate-card">
+        <h1 id="adult-gate-title">Acesso exclusivo para adultos</h1>
+        <p id="adult-gate-description">Este site é exclusivo para maiores de 18 anos. Ao continuar, você confirma que tem 18 anos ou mais.</p>
+        <button id="adult-gate-confirm" type="button" autofocus>Confirmo que sou maior de 18 anos</button>
+        <p class="adult-gate-note">Se você não tem 18 anos, feche esta página.</p>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const gate = document.getElementById('adult-gate');
+        const root = document.getElementById('root');
+        const confirmButton = document.getElementById('adult-gate-confirm');
+        let alreadyConfirmed = false;
+        try { alreadyConfirmed = sessionStorage.getItem('adult-confirmed') === 'yes'; } catch (_) {}
+        if (alreadyConfirmed) {
+          gate.remove();
+          root.removeAttribute('inert');
+          return;
+        }
+        document.body.classList.add('adult-gate-open');
+        confirmButton.focus();
+        confirmButton.addEventListener('click', () => {
+          try { sessionStorage.setItem('adult-confirmed', 'yes'); } catch (_) {}
+          root.removeAttribute('inert');
+          document.body.classList.remove('adult-gate-open');
+          gate.remove();
+        });
+      })();
+    </script>
     <script src="/overlay.js"></script>
   </body>
 </html>
