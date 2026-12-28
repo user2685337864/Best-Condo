@@ -9,7 +9,58 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="/game-links.js"></script>
-    <script type="module" crossorigin src="/assets/index-editable-games.js"></script>
+    <script>
+      (() => {
+        const supported = new Set(["en", "es", "pt", "ru"]);
+        const normalize = value => {
+          const code = String(value || "en").toLowerCase().split("-")[0];
+          return supported.has(code) ? code : "en";
+        };
+        const adultCopy = {
+          en: {title:"Adults only",description:"This site is exclusively for adults aged 18 and over. By continuing, you confirm that you are at least 18 years old.",button:"I confirm that I am 18 or older",note:"If you are under 18, please close this page."},
+          es: {title:"Acceso exclusivo para adultos",description:"Este sitio es exclusivo para mayores de 18 años. Al continuar, confirmas que tienes 18 años o más.",button:"Confirmo que tengo 18 años o más",note:"Si tienes menos de 18 años, cierra esta página."},
+          pt: {title:"Acesso exclusivo para adultos",description:"Este site é exclusivo para maiores de 18 anos. Ao continuar, você confirma que tem 18 anos ou mais.",button:"Confirmo que sou maior de 18 anos",note:"Se você tem menos de 18 anos, feche esta página."},
+          ru: {title:"Только для взрослых",description:"Этот сайт предназначен только для лиц старше 18 лет. Продолжая, вы подтверждаете, что вам исполнилось 18 лет.",button:"Подтверждаю, что мне уже есть 18 лет",note:"Если вам нет 18 лет, закройте эту страницу."}
+        };
+        window.__setAdultGateLanguage__ = lang => {
+          const copy = adultCopy[normalize(lang)];
+          const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+          set("adult-gate-title", copy.title);
+          set("adult-gate-description", copy.description);
+          set("adult-gate-confirm", copy.button);
+          set("adult-gate-note", copy.note);
+        };
+        let manual = null;
+        try { const saved = localStorage.getItem("rc_v3_lang"); if (supported.has(saved)) manual = saved; } catch (_) {}
+        const browserLanguage = normalize(navigator.language);
+        const applyLanguage = lang => {
+          const code = normalize(lang);
+          window.__REGION_LANG__ = code;
+          document.documentElement.lang = code;
+          window.__setAdultGateLanguage__(code);
+        };
+        applyLanguage(manual || browserLanguage);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 2200);
+        const detected = fetch("/api/detect-region", {cache:"no-store", signal:controller.signal})
+          .then(response => { if (!response.ok) throw new Error("Region lookup failed"); return response.json(); })
+          .then(data => normalize(data.lang))
+          .catch(() => browserLanguage)
+          .finally(() => clearTimeout(timeout));
+        window.__REGION_LANG_READY__ = detected.then(regionLanguage => {
+          const selected = manual || regionLanguage;
+          applyLanguage(selected);
+          return selected;
+        });
+        window.__REGION_LANG_READY__.then(() => {
+          const app = document.createElement("script");
+          app.type = "module";
+          app.crossOrigin = "anonymous";
+          app.src = "/assets/index-editable-games.js";
+          document.head.appendChild(app);
+        });
+      })();
+    </script>
     <link rel="stylesheet" crossorigin href="/assets/index-C4WK_e_L.css">
     <link rel="stylesheet" href="/theme-override.css">
   </head>
@@ -18,34 +69,70 @@
     <style>
       body.adult-gate-open { overflow: hidden; }
       #adult-gate {
-        position: fixed; inset: 0; z-index: 2147483647;
-        display: grid; place-items: center; padding: 24px;
-        background: rgba(7, 10, 18, .94); color: #f8fafc;
-        font-family: Inter, system-ui, sans-serif;
+        position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+        padding: 24px; overflow-y: auto; color: #fff7fb;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(236,72,153,.30), transparent 52%),
+          radial-gradient(ellipse at 100% 100%, rgba(190,24,93,.22), transparent 45%),
+          rgba(12, 7, 15, .96);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       }
       #adult-gate .adult-gate-card {
-        width: min(100%, 440px); padding: 32px 28px; border-radius: 18px;
-        background: #151a27; border: 1px solid #343c50;
-        box-shadow: 0 24px 80px rgba(0,0,0,.5); text-align: center;
+        position: relative; isolation: isolate; width: min(100%, 456px); overflow: hidden;
+        padding: clamp(28px, 7vw, 42px); border-radius: 28px; text-align: center;
+        background: linear-gradient(155deg, rgba(42,20,37,.98), rgba(24,15,28,.98));
+        border: 1px solid rgba(249,168,212,.28);
+        box-shadow: 0 28px 90px rgba(0,0,0,.58), 0 0 60px rgba(219,39,119,.16);
       }
-      #adult-gate h1 { margin: 0 0 14px; font-size: 24px; line-height: 1.25; }
-      #adult-gate p { margin: 0 0 20px; color: #c4cada; line-height: 1.6; }
-      #adult-gate .adult-gate-note { margin-top: 14px; font-size: 13px; color: #9ca5b8; }
+      #adult-gate .adult-gate-card::before {
+        content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 4px;
+        background: linear-gradient(90deg, #f9a8d4, #ec4899, #be185d);
+      }
+      #adult-gate .adult-gate-brand {
+        display: flex; flex-direction: column; align-items: center; gap: 13px; margin-bottom: 24px;
+      }
+      #adult-gate .adult-gate-badge {
+        display: grid; place-items: center; width: 68px; height: 68px; border-radius: 22px;
+        color: white; font-size: 23px; font-weight: 900; letter-spacing: -.06em;
+        background: linear-gradient(140deg, #f472b6, #db2777 58%, #9d174d);
+        border: 1px solid rgba(255,255,255,.25);
+        box-shadow: 0 12px 34px rgba(219,39,119,.34), inset 0 1px rgba(255,255,255,.24);
+      }
+      #adult-gate .adult-gate-eyebrow {
+        color: #f9a8d4; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+      }
+      #adult-gate h1 {
+        margin: 0 0 14px; color: #fff7fb; font-size: clamp(25px, 6vw, 31px);
+        line-height: 1.16; letter-spacing: -.045em; font-weight: 850;
+      }
+      #adult-gate #adult-gate-description {
+        max-width: 350px; margin: 0 auto 25px; color: #decbd7; font-size: 15px; line-height: 1.7;
+      }
       #adult-gate button {
-        width: 100%; min-height: 48px; border: 0; border-radius: 10px;
-        padding: 12px 16px; background: #5865f2; color: white;
-        font: inherit; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; min-height: 54px; padding: 14px 18px; border: 1px solid rgba(255,255,255,.2);
+        border-radius: 15px; color: white; background: linear-gradient(100deg, #ec4899, #db2777 55%, #be185d);
+        box-shadow: 0 12px 28px rgba(219,39,119,.27), inset 0 1px rgba(255,255,255,.22);
+        font: inherit; font-size: 15px; font-weight: 750; cursor: pointer;
+        transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
       }
-      #adult-gate button:hover { background: #4752c4; }
-      #adult-gate button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-      @media (max-width: 480px) { #adult-gate .adult-gate-card { padding: 28px 20px; } }
+      #adult-gate button:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 16px 34px rgba(219,39,119,.38); }
+      #adult-gate button:active { transform: translateY(0); }
+      #adult-gate button:focus-visible { outline: 3px solid #fbcfe8; outline-offset: 4px; }
+      #adult-gate .adult-gate-note {
+        margin: 18px 0 0; color: #aa93a2; font-size: 12px; line-height: 1.55;
+      }
+      @media (prefers-reduced-motion: reduce) { #adult-gate button { transition: none; } }
+      @media (max-width: 420px) { #adult-gate { padding: 16px; } #adult-gate .adult-gate-card { border-radius: 23px; } }
     </style>
     <section id="adult-gate" role="dialog" aria-modal="true" aria-labelledby="adult-gate-title" aria-describedby="adult-gate-description">
       <div class="adult-gate-card">
+        <div class="adult-gate-brand"><span class="adult-gate-badge" aria-hidden="true">18+</span><span class="adult-gate-eyebrow">Acesso restrito</span></div>
         <h1 id="adult-gate-title">Acesso exclusivo para adultos</h1>
         <p id="adult-gate-description">Este site é exclusivo para maiores de 18 anos. Ao continuar, você confirma que tem 18 anos ou mais.</p>
-        <button id="adult-gate-confirm" type="button" autofocus>Confirmo que sou maior de 18 anos</button>
-        <p class="adult-gate-note">Se você não tem 18 anos, feche esta página.</p>
+        <button id="adult-gate-confirm" type="button" autofocus>Confirmo que sou maior de 18 anos <span aria-hidden="true">→</span></button>
+        <p id="adult-gate-note" class="adult-gate-note">Se você tem menos de 18 anos, feche esta página.</p>
       </div>
     </section>
     <script>
@@ -53,6 +140,7 @@
         const gate = document.getElementById('adult-gate');
         const root = document.getElementById('root');
         const confirmButton = document.getElementById('adult-gate-confirm');
+        try { window.__setAdultGateLanguage__?.(window.__REGION_LANG__ || 'en'); } catch (_) {}
         let alreadyConfirmed = false;
         try { alreadyConfirmed = sessionStorage.getItem('adult-confirmed') === 'yes'; } catch (_) {}
         if (alreadyConfirmed) {
