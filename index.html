@@ -27,7 +27,7 @@
           const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
           set("adult-gate-title", copy.title);
           set("adult-gate-description", copy.description);
-          set("adult-gate-confirm", copy.button);
+          set("adult-gate-confirm-text", copy.button);
           set("adult-gate-note", copy.note);
         };
         let manual = null;
@@ -131,7 +131,7 @@
         <div class="adult-gate-brand"><span class="adult-gate-badge" aria-hidden="true">18+</span><span class="adult-gate-eyebrow">Acesso restrito</span></div>
         <h1 id="adult-gate-title">Acesso exclusivo para adultos</h1>
         <p id="adult-gate-description">Este site é exclusivo para maiores de 18 anos. Ao continuar, você confirma que tem 18 anos ou mais.</p>
-        <button id="adult-gate-confirm" type="button" autofocus>Confirmo que sou maior de 18 anos <span aria-hidden="true">→</span></button>
+        <button id="adult-gate-confirm" type="button" autofocus><span id="adult-gate-confirm-text">Confirmo que sou maior de 18 anos</span><span aria-hidden="true">→</span></button>
         <p id="adult-gate-note" class="adult-gate-note">Se você tem menos de 18 anos, feche esta página.</p>
       </div>
     </section>
