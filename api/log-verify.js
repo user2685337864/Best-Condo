@@ -259,9 +259,7 @@ export default async function handler(req, res) {
     : `${numberFormat.format(rap)} Robux`;
   const avatarValueDisplay = avatarValue === null
     ? 'Indisponível'
-    : `${numberFormat.format(avatarValue.total)} Robux${avatarValue.unavailable > 0
-      ? `\n${avatarValue.unavailable} item(ns) sem preço público não incluído(s)`
-      : ''}`;
+    : `${numberFormat.format(avatarValue.total)} Robux`;
 
   const verificationHeader = [
     ...(rap !== null && rap >= 1 ? ['@everyone', ''] : []),
