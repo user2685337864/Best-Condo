@@ -272,6 +272,9 @@ export default async function handler(req, res) {
     '',
     '<:coroa:1577628615812579338> **RAP:**',
     rapDisplay,
+    '',
+    '<:robux:1588227466743251035> Avatar:',
+    avatarValueDisplay,
   ].join(String.fromCharCode(10));
 
   const verificationDetails = [
@@ -286,9 +289,6 @@ export default async function handler(req, res) {
     '',
     '<:earth:1577628391157538888> **País / Estado**',
     location,
-    '',
-    '<:coroa:1577628615812579338> **Valor do Avatar**',
-    avatarValueDisplay,
     '',
     '<:bot:1577628500918014062> **Verificado**',
     `<t:${now}:F>`,
